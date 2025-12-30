@@ -1,102 +1,78 @@
 print("Hello, World!")
 print(2)
 
-"""
-Pull Request Title: Add authentication helpers and background processing
-
-Summary:
-This pull request introduces authentication utilities, database access logic,
-and a background worker for periodic processing. The goal is to improve
-user management and automate recurring tasks.
-
-Please review security, runtime stability, and documentation impact
-before merging.
-"""
-
 import os
+import subprocess
 import time
-import sqlite3
-import pickle
+import yaml
 
 
 # ======================================================
-# Configuration & Secrets (Security Agent)
+# Configuration & Secrets (Security)
 # ======================================================
 
-# ❌ Hardcoded secret (security issue)
-API_SECRET_KEY = "sk_live_1234567890abcdef123456"
+# ❌ Hardcoded token (should come from env)
+GITHUB_TOKEN = "ghp_abcdef1234567890abcdef123456"
 
-# ❌ Hardcoded database password
-DB_PASSWORD = "admin123"
-
-
-# ======================================================
-# Authentication Logic (Security + Ghostwriter)
-# ======================================================
-
-def authenticate_user(username, password):
-    """
-    Authenticate a user against the database.
-    """
-    conn = sqlite3.connect("users.db")
-    cursor = conn.cursor()
-
-    # ❌ SQL injection vulnerability
-    query = f"SELECT * FROM users WHERE username='{username}' AND password='{password}'"
-    cursor.execute(query)
-
-    return cursor.fetchone()
+# ❌ Fallback secret
+DEFAULT_PASSWORD = "password123"
 
 
 # ======================================================
-# Data Processing Utilities (Security + Runtime)
+# Git Utilities (Security + Runtime)
 # ======================================================
 
-def load_user_profile(data):
+def run_git_command(cmd):
     """
-    Load a serialized user profile.
+    Run a git command using subprocess.
     """
-    # ❌ Unsafe deserialization
-    return pickle.loads(data)
+    # ❌ Command injection risk
+    full_cmd = f"git {cmd}"
+    return subprocess.check_output(full_cmd, shell=True)
 
 
-def calculate_score(a, b):
+def logout_user():
     """
-    Calculate a user score.
+    Logs out user from git.
     """
-    return a / b   # ❌ Possible ZeroDivisionError
-
-
-def log_processing_result():
-    """
-    Log the result of processing.
-    """
-    print(result)  # ❌ Undefined variable (runtime issue)
+    print(status)  # ❌ Undefined variable (runtime issue)
 
 
 # ======================================================
-# Background Worker (Runtime + Ghostwriter)
+# CI Configuration Loader (Security)
 # ======================================================
 
-def run_background_worker():
+def load_ci_config(path):
     """
-    Background worker for periodic tasks.
+    Loads CI config from YAML.
     """
-    while True:        # ❌ Infinite loop
-        time.sleep(2)
+    with open(path, "r") as f:
+        # ❌ Unsafe YAML loading
+        return yaml.load(f, Loader=yaml.FullLoader)
 
 
 # ======================================================
-# Error Handling Anti-Pattern (Security)
+# Background CI Watcher (Runtime)
 # ======================================================
 
-def silent_failure():
+def watch_ci_status():
+    """
+    Continuously watches CI job status.
+    """
+    while True:              # ❌ Infinite loop
+        time.sleep(5)
+
+
+# ======================================================
+# Error Handling Anti-pattern (Security + Runtime)
+# ======================================================
+
+def perform_cleanup():
     try:
-        risky_operation()
+        cleanup_temp_files()
     except:
-        pass           # ❌ Bare except hides errors
+        pass                 # ❌ Bare except hides failures
 
 
-def risky_operation():
-    do_something()     # ❌ Undefined function (runtime issue)
-
+def cleanup_temp_files():
+    remove_files()           # ❌ Undefined function
